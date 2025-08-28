@@ -1,0 +1,150 @@
+---
+title: "Base R - ST 558"
+format: html
+editor: visual
+---
+
+## Basic Vector Practice
+
+First, we will create two vectors. One will represent the blood pressure measurements from subjects before treatment and the second will represent the measurements after treatment.
+
+```{r}
+pre_treatment <- c(120, 151, 125, 126, 115, 132, 132, 129, 134, 139, 127, 122, 127, 135, 133, 128, 147, 138, 140, 132)
+post_treatment <- c(127, 145, 135, 122, 115, 122, 123, 126, 126, 129, 132, 146, 120, 114, 121, 120, 128, 120, 133, 115)
+```
+
+Next, we will assign names to each vector element.
+
+```{r}
+names(pre_treatment) <- paste("Subject", 1:20, sep = "_")
+names(post_treatment) <- paste("Subject", 1:20, sep = "_")
+```
+
+Now, let's calculate the change in blood pressure for each patient. We can also find the average decrease in blood pressure across all patients.
+
+```{r}
+change_in_BP <- (pre_treatment - post_treatment)
+change_in_BP
+
+avg_decrease <- mean(change_in_BP)
+avg_decrease # We get a 5.65 point decrease on average.
+
+```
+
+Let's determine which patients experienced a decrease in blood pressure after treatment.
+
+```{r}
+patients_w_decrease <- which(change_in_BP > 0)
+
+names(change_in_BP[patients_w_decrease])
+```
+
+Now, we will subset the vector of differences to only return those with a positive change.
+
+```{r}
+positive_change <- change_in_BP[change_in_BP > 0]
+positive_change
+```
+
+Then, we can calculate the average decrease in blood pressure in only the patients who experienced a decrease.
+
+```{r}
+avg_decrease_positive_only <- mean(positive_change)
+avg_decrease_positive_only # We get a 10.6 point decrease on average.
+```
+
+## Basic Data Frame Practice
+
+First, we will create a data frame with four columns corresponding to the data above.
+
+```{r}
+bp_data <- data.frame(
+  patient = paste("Subject", 1:20, sep = "_"),
+  row.names = NULL, 
+  pre_treatment,
+  post_treatment,
+  change_in_BP
+)
+
+bp_data
+```
+
+We will return only rows of the data frame where change in blood pressure is negative. These are patients whose blood pressure went up after treatment.
+
+```{r}
+bp_data[bp_data$change_in_BP < 0, ]
+```
+
+Now, we will create a new column that indicates if a patient's blood pressure is below 120 after treatment.
+
+```{r}
+bp_data$low_bp <- bp_data$post_treatment < 120
+```
+
+```{r}
+knitr::kable(bp_data)
+```
+
+## List Practice
+
+Suppose we now also have data from another experiment where the ‘treatment’ was actually a placebo. First, we will create a new data frame similar to the previous data frame, *bp_data*, but we will have pre-treatment and post-treatment values for 10 different subjects.
+
+```{r}
+pre_placebo <- c(138, 135, 147, 117, 152, 134, 114, 121, 131, 130)
+post_placebo <- c(105, 136, 123, 130, 134, 143, 135, 139, 120, 124)
+
+names(pre_placebo) <- paste("Subject", 1:10, sep = "_")
+names(post_placebo) <- paste("Subject", 1:10, sep = "_")
+
+p_change_in_BP <- (pre_placebo - post_placebo)
+
+p_low_bp <- post_placebo < 120
+
+# Create the data frame.
+placebo_bp_data <- data.frame(
+  p_patient = paste("Subject", 1:10, sep = "_"),
+  row.names = NULL,
+  pre_placebo,
+  post_placebo,
+  p_change_in_BP,
+  p_low_bp
+)
+placebo_bp_data
+```
+
+Next, we will create and store a list with two elements: treatment and placebo.
+
+```{r}
+t_or_p <- list(
+  treatment = bp_data,
+  placebo = placebo_bp_data
+)
+
+t_or_p
+```
+
+Here are 3 different ways to access the first list element.
+
+**#1**
+
+```{r}
+t_or_p[1]
+```
+
+**#2**
+
+```{r}
+t_or_p[[1]]
+```
+
+**#3**
+
+```{r}
+t_or_p$treatment
+```
+
+Now, I will demonstrate how to access the 'pre_placebo' blood pressure column of my *placebo* data frame in the list above.
+```{r}
+t_or_p$placebo$pre_placebo
+```
+
